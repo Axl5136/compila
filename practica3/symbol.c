@@ -7,7 +7,7 @@ static Symbol *symlist = 0; /* tabla de simbolos: lista ligada */
 
 Symbol *lookup(char *s) {
     Symbol *sp;
-    for (sp = symlist; sp != (Symbol *)0; sp = sp->next)
+    for (sp = symlist; sp != (Symbol *)0; sp = sp->next) 
         if (strcmp(sp->name, s) == 0)
             return sp;
     return 0;
@@ -24,3 +24,6 @@ Symbol *install(char *s, int t, Conjunto *d) {
     symlist = sp;
     return sp;
 }
+//bsc  un nom en tbl de sym 
+
+//if = encuentra back symbl else = 0 

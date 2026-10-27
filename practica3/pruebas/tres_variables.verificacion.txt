@@ -1,0 +1,31 @@
+PRÁCTICA 3: PRUEBA DE LOS TRES CONJUNTOS DE LA IMAGEN
+Variables de siete letras: primero, segundo y tercero.
+Rangos inclusivos: 1 al 20, 10 al 30 y 1 al 5.
+Verificación independiente con conjuntos de Python.
+Compilación: make, código de salida 0.
+Ejecución: ./conj < pruebas/tres_variables.in, código de salida 0.
+Diagnósticos en stderr: ninguno.
+
+CORRECTO: primero -> {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}
+CORRECTO: segundo -> {10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30}
+CORRECTO: tercero -> {1,2,3,4,5}
+CORRECTO: primero + segundo -> {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30}
+CORRECTO: primero + tercero -> {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}
+CORRECTO: segundo + tercero -> {10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,1,2,3,4,5}
+CORRECTO: primero * segundo -> {10,11,12,13,14,15,16,17,18,19,20}
+CORRECTO: primero * tercero -> {1,2,3,4,5}
+CORRECTO: segundo * tercero -> {}
+CORRECTO: primero <= segundo -> no
+CORRECTO: segundo <= primero -> no
+CORRECTO: tercero <= primero -> si
+CORRECTO: primero <= tercero -> no
+CORRECTO: tercero <= segundo -> no
+CORRECTO: segundo <= tercero -> no
+CORRECTO: primero == segundo -> no
+CORRECTO: primero == tercero -> no
+CORRECTO: segundo == tercero -> no
+CORRECTO: primero == primero -> si
+CORRECTO: segundo == segundo -> si
+CORRECTO: tercero == tercero -> si
+
+RESULTADO: 21/21 comprobaciones correctas.

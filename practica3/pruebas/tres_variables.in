@@ -1,0 +1,29 @@
+primero = {1 al 20}
+segundo = {10 al 30}
+tercero = {1 al 5}
+
+primero
+segundo
+tercero
+
+primero + segundo
+primero + tercero
+segundo + tercero
+
+primero * segundo
+primero * tercero
+segundo * tercero
+
+primero <= segundo
+segundo <= primero
+tercero <= primero
+primero <= tercero
+tercero <= segundo
+segundo <= tercero
+
+primero == segundo
+primero == tercero
+segundo == tercero
+primero == primero
+segundo == segundo
+tercero == tercero
