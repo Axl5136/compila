@@ -1,0 +1,24 @@
+ENTRADA
+datos = {1,2}
+potencia(datos)
+#datos
+datos
+
+SALIDA ESTANDAR
+Calculadora de conjuntos (practica 3)
+  + union   * interseccion   - diferencia
+  ~ complemento   # conjunto potencia
+  == iguales   <= subconjunto
+  nombre = {1, 2, 3}   guarda un conjunto
+  potencia(A)          builtin
+  {1 al 20}            rango
+
+P = { {} {2} {1} {1,2} }
+= {1,2}
+P = { {} {2} {1} {1,2} }
+= {1,2}
+= {1,2}
+
+DIAGNOSTICOS
+
+CODIGO DE SALIDA 0

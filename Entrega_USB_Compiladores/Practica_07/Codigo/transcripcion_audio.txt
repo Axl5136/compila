@@ -1,0 +1,11 @@
+Consigna normalizada a partir de la transcripción escrita y la corrección
+proporcionadas por el usuario en el chat:
+
+Hacer una función que calcule el factorial y que sea recursiva. Hacer otra
+que eleve un número a una potencia. Con esas funciones, calcular el factorial
+de 70 y obtener el número gúgol.
+
+Gúgol: 10 elevado a 100, es decir, un 1 seguido de 100 ceros.
+
+La entrada para cumplir la consigna está en entrada.txt. Define factorial()
+y potencia(), y después ejecuta factorial(70) y potencia(10, 100).

@@ -1,0 +1,13 @@
+func factorial() {
+    if ($1 == 0) return 1
+    return $1 * factorial($1 - 1)
+}
+
+func potencia() {
+    if ($2 == 0) return 1
+    return $1 * potencia($1, $2 - 1)
+}
+
+print factorial(70)
+print()
+print potencia(10, 100)

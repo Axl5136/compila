@@ -1,0 +1,23 @@
+return
+return 7
+$1
+func cero() return $0
+func sinvalor() { }
+sinvalor()
+func falta() return $2
+falta(1)
+proc valor() return 9
+valor()
+func mal() return +
+func bien() return 4
+bien(2)
+func bien() return +
+bien()
+func rompe() return 10 / $1
+rompe(0)
+bien()
+func maloarg() return $3
+maloarg(1, 2)
+func rec() return rec()
+rec()
+42

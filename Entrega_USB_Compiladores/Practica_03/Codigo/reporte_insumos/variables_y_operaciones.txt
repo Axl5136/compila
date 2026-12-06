@@ -1,0 +1,32 @@
+ENTRADA
+primerConjunto = {1,2,3}
+segundoConjunto = {3,4}
+primerConjunto
+primerConjunto + segundoConjunto
+primerConjunto * segundoConjunto
+primerConjunto - segundoConjunto
+primerConjunto == {3,2,1}
+{1,2} <= primerConjunto
+primerConjunto = {8,9}
+primerConjunto
+
+SALIDA ESTANDAR
+Calculadora de conjuntos (practica 3)
+  + union   * interseccion   - diferencia
+  ~ complemento   # conjunto potencia
+  == iguales   <= subconjunto
+  nombre = {1, 2, 3}   guarda un conjunto
+  potencia(A)          builtin
+  {1 al 20}            rango
+
+= {1,2,3}
+= {1,2,3,4}
+= {3}
+= {1,2}
+= si
+= si
+= {8,9}
+
+DIAGNOSTICOS
+
+CODIGO DE SALIDA 0

@@ -1,0 +1,7 @@
+i = 10000000
+contador = 0
+while (contador < 400) {
+  print i
+  i = i + 10000000
+  contador = contador + 1
+}

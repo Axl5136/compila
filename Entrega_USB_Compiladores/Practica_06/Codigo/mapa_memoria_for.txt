@@ -1,0 +1,179 @@
+PRACTICA 6 - MAPA DE MEMORIA Y PILA DEL FOR
+
+Referencia: PracticasAGA/Practica06 de AbsorbedSun/Compiladores.
+https://github.com/AbsorbedSun/Compiladores/tree/main/PracticasAGA/Practica06
+
+Caso de las imagenes aprobadas, guardado en prueba_for_mapa.txt:
+
+    for (i = 1; i <= 3; i = i + 1) print i
+
+Salida: 1, 2 y 3, cada valor en su propia linea.
+
+1. GENERACION DE CODIGO
+
+La regla for reserva forcode y cinco casillas STOP. La regla completa de
+stmt sustituye esas casillas por los apuntadores a cada fragmento.
+$1 de stmt es el $$ devuelto por el no terminal for.
+
+    $1       -> forcode
+    $1 + 1   -> STOP se sustituye por &prog[6]  (inicio)
+    $1 + 2   -> STOP se sustituye por &prog[13] (condicion)
+    $1 + 3   -> STOP se sustituye por &prog[21] (incremento)
+    $1 + 4   -> STOP se sustituye por &prog[32] (cuerpo)
+    $1 + 5   -> STOP se sustituye por &prog[37] (siguiente)
+    $1 + 6   -> inicio ... drop STOP
+                condicion ... tobool STOP
+                incremento ... drop STOP
+                cuerpo ... STOP
+                siguiente proposicion
+
+Produccion:
+    for '(' forini forcond forinc ')' stmt end
+
+forini y forcond incluyen el ';' que termina su parte.
+forinc termina al encontrar ')'. Las tres partes son opcionales:
+si se omite alguna, su apuntador vale 0 y no genera ese fragmento.
+Sin condicion, el ciclo siempre es verdadero (como for (;;) en C).
+
+2. EJECUCION DE CODIGO
+
+execute() toma forcode y avanza pc. Al entrar en forcode():
+
+    savepc = pc = &prog[1]
+
+    savepc       -> &prog[6]  (inicio)
+    savepc + 1   -> &prog[13] (condicion)
+    savepc + 2   -> &prog[21] (incremento)
+    savepc + 3   -> &prog[32] (cuerpo)
+    savepc + 4   -> &prog[37] (siguiente)
+
+Orden real:
+    inicio, una sola vez
+    condicion
+        verdadera: cuerpo -> incremento -> volver a condicion
+        falsa: continuar en siguiente
+
+forcode() sigue la estructura de whilecode():
+    - Ejecutar inicio si existe, una sola vez.
+    - Dejar d.dval = 1.0 si no hay condicion.
+    - Si hay condicion, ejecutarla y sacar su resultado: d = pop().
+    - Entrar a while (d.dval) solo si la condicion es verdadera.
+
+Dentro de while (d.dval):
+    - Ejecutar el cuerpo.
+    - Ejecutar el incremento si existe.
+    - Si hay condicion, ejecutarla otra vez y sacar su nuevo resultado.
+
+Cuando d.dval es 0.0, el while termina. Si no hay condicion, d.dval
+permanece en 1.0. Este cambio de estructura no cambia el mapa generado.
+
+Finalmente:
+    pc = *((Inst **)(savepc + 4))
+
+Cada salto entra al PRINCIPIO del fragmento, no en una instruccion intermedia.
+Los bloques se generan en orden inicio, condicion, incremento y cuerpo,
+pero se ejecutan en orden inicio, condicion, cuerpo e incremento.
+
+3. INSTRUCCIONES POSTFIJAS VERIFICADAS
+
+Indice      Contenido
+------      -------------------------------------------------------------
+ 00         forcode
+ 01         &prog[6]           inicio
+ 02         &prog[13]          condicion
+ 03         &prog[21]          incremento
+ 04         &prog[32]          cuerpo
+ 05         &prog[37]          siguiente
+
+ 06         constpush          inicio: i = 1
+ 07         Symbol(Grande: 1)
+ 08         varpush
+ 09         Symbol(i)
+ 10         assign
+ 11         drop
+ 12         STOP
+
+ 13         varpush            condicion: i <= 3
+ 14         Symbol(i)
+ 15         eval
+ 16         constpush
+ 17         Symbol(Grande: 3)
+ 18         le
+ 19         tobool
+ 20         STOP
+
+ 21         varpush            incremento: i = i + 1
+ 22         Symbol(i)
+ 23         eval
+ 24         constpush
+ 25         Symbol(Grande: 1)
+ 26         add
+ 27         varpush
+ 28         Symbol(i)
+ 29         assign
+ 30         drop
+ 31         STOP
+
+ 32         varpush            cuerpo: print i
+ 33         Symbol(i)
+ 34         eval
+ 35         prexpr
+ 36         STOP
+
+ 37         STOP               fin de linea (regla list)
+
+constpush y varpush ocupan DOS celdas cada uno: instruccion y operando.
+Los indices 12, 20, 31 y 36 contienen los STOP que cierran los fragmentos.
+El 37 contiene el STOP final de list. Los cinco STOP de la cabecera se
+rellenan con direcciones; no permanecen como instrucciones STOP al ejecutar.
+
+Estos indices corresponden al for completo situado en prog[0].
+Si se omiten partes o se anidan ciclos, las direcciones se calculan de nuevo.
+
+4. PILA DE DATOS DURANTE LA PRIMERA VUELTA
+
+G(n) significa Grande * con valor n. S(i) es el simbolo de la variable i.
+El tope esta a la derecha; [] significa pila vacia.
+
+Inicio:
+    constpush      [G(1)]
+    varpush i      [G(1), S(i)]
+    assign         [G(1)]                   guarda i = 1
+    drop           []
+
+Condicion:
+    varpush i      [S(i)]
+    eval           [G(1)]
+    constpush      [G(1), G(3)]
+    le             [dval = 1.0]
+    tobool         [dval = 1.0]
+    d = pop()      []                       la condicion es verdadera
+
+Cuerpo:
+    varpush i      [S(i)]
+    eval           [G(1)]
+    prexpr         []                       imprime 1
+
+Incremento:
+    varpush i      [S(i)]
+    eval           [G(1)]
+    constpush      [G(1), G(1)]
+    add            [G(2)]
+    varpush i      [G(2), S(i)]
+    assign         [G(2)]                   guarda i = 2
+    drop           []
+
+Se vuelve a evaluar la condicion. Despues de imprimir 3, el incremento
+deja i = 4. La condicion produce dval = 0.0, forcode() lo saca de la pila
+y continua en prog[37].
+
+5. SERIE DE LA ENTREGA
+
+prueba_for.txt conserva la serie de 400 valores:
+
+    for (i = 10000000; i <= 4000000000; i = i + 10000000) print i
+
+La distribucion y las direcciones son las mismas; solo cambian los valores
+de los operandos constantes. La salida comienza en 10000000, avanza de
+10000000 en 10000000 y termina en 4000000000. Tras la ultima impresion,
+el incremento deja i = 4010000000 y la condicion falsa termina el ciclo.

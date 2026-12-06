@@ -1,0 +1,23 @@
+for (i = 0; i < 3) print i
+print 1
+for (i = 0; i < 3; i = i + 1 print i
+print 2
+for i = 0; i < 3; i = i + 1) print i
+print 3
+for (i = 0; i < 3; i = i + 1)
+print 4
+for (i = 0; i < 3; i = i + 1) print noexiste
+print 5
+for (i = 0; noexiste < 3; i = i + 1) print i
+for (i = noexiste; i < 3; i = i + 1) print i
+for (i = 0; i < 3; i = i + noexiste) print i
+for (i = 0; i < 3; i = i + 1) print 10 / (i - 1)
+i
+for (i = 0; i < 3; i = i + 1) print 2 ^ (0 - 1)
+for (i = 0; i < 2; i = i + 1) { print fact(0 - 1) }
+print 6
+for (i = 0; i < 3; i = i + 1) { print i
+}
+for (;;
+for (i = 0; i < 2; i = i + 1) print 7
+print 8

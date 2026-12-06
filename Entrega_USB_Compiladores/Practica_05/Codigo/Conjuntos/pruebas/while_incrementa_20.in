@@ -1,0 +1,5 @@
+A = {}
+while (A != {1 al 20}) {
+A = incrementa(A)
+print A
+}

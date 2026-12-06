@@ -1,0 +1,3 @@
+$ bison -y -d conjunto.y
+
+$ gcc -o conj y.tab.c conjunto.c symbol.c init.c

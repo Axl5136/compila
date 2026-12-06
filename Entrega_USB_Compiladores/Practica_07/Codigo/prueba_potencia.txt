@@ -1,0 +1,48 @@
+func potencia() {
+    r = 1
+    for (i = 1; i <= $2; i = i + 1) r = r * $1
+    return r
+}
+potencia(2, 10)
+potencia(2, 100)
+potencia(7, 0)
+potencia(0 - 3, 5)
+potencia(12345678901234567890, 5)
+potencia(2, 100) == 2^100
+func potarg() {
+    r = 1
+    while ($2 > 0) {
+        r = r * $1
+        $2 = $2 - 1
+    }
+    return r
+}
+potarg(3, 50)
+potarg(3, 50) == 3^50
+func potrec() {
+    if ($2 == 0) return 1
+    return $1 * potrec($1, $2 - 1)
+}
+potrec(5, 40)
+potrec(5, 40) == 5^40
+func potrap() {
+    if ($2 == 0) return 1
+    mitad = potrap($1, $2 / 2)
+    if ($2 / 2 * 2 == $2) return mitad * mitad
+    return mitad * mitad * $1
+}
+potrap(2, 200)
+potrap(2, 200) == 2^200
+potrap(9, 77) == potencia(9, 77)
+proc probar() {
+    print potencia($1, $2)
+    print potrec($1, $2)
+    print potrap($1, $2)
+    print $1 ^ $2
+}
+probar(6, 25)
+proc tabla() {
+    for (k = 0; k <= $2; k = k + 1) print potencia($1, k)
+}
+tabla(10, 12)
+potencia(potencia(2, 3), potencia(2, 2))

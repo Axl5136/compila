@@ -1,0 +1,18 @@
+ENTRADA
+{1 + 2
+
+SALIDA ESTANDAR
+Calculadora de conjuntos (practica 4)
+  maquina virtual de pila (HOC4)
+  + union   * interseccion   - diferencia
+  ~ complemento   # conjunto potencia
+  == iguales   <= subconjunto
+  nombre = {1, 2, 3}   guarda un conjunto
+  potencia(A)          builtin
+  {1 al 20}            rango
+
+
+DIAGNOSTICOS
+./conj: syntax error cerca de la linea 1
+
+CODIGO DE SALIDA 0

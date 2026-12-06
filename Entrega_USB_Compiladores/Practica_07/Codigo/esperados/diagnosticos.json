@@ -1,0 +1,51 @@
+{
+  "pruebas": [
+    "variable no definida b",
+    "variable no definida b",
+    "factorial de un numero negativo",
+    "exponente negativo no soportado (el resultado no es entero)",
+    "division entre cero",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "exponente demasiado grande"
+  ],
+  "prueba_for": [],
+  "prueba_for_basica": [],
+  "prueba_for_completa": [
+    "division entre cero"
+  ],
+  "prueba_for_errores": [
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "variable no definida noexiste",
+    "variable no definida noexiste",
+    "variable no definida noexiste",
+    "variable no definida noexiste",
+    "division entre cero",
+    "exponente negativo no soportado (el resultado no es entero)",
+    "factorial de un numero negativo",
+    "syntax error"
+  ],
+  "prueba_if": [],
+  "prueba_while": [],
+  "prueba_while_completa": [],
+  "prueba_errores": [
+    "division entre cero",
+    "variable no definida noexiste",
+    "variable no definida w",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "syntax error",
+    "factorial de un numero negativo",
+    "exponente negativo no soportado (el resultado no es entero)"
+  ]
+}

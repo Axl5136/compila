@@ -1,0 +1,6 @@
+primero = segundo = {2,4}
+primero
+segundo
+(primero = {7}) + {8}
+primero
+segundo

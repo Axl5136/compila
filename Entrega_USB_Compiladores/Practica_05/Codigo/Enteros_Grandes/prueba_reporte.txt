@@ -1,0 +1,9 @@
+a = 100000000000000000000000000000
+b = 99999999999999999999999999999
+if (a > b) print a - b else print b - a
+if (a < b) print 111 else print 222
+i = 1
+while (i <= 3) {
+  print i * a
+  i = i + 1
+}
