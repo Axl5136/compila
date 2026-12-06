@@ -1,0 +1,248 @@
+Tabla 'perro' creada.
+Tabla 'pelicula' creada.
+Tabla 'articulo' creada.
+Tabla 'libro' creada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
++--------+------------------+------+--------+
+| nombre | raza             | edad | genero |
++--------+------------------+------+--------+
+| Bruno  | Labrador         |    6 | Macho  |
+| Canela | Mestiza          |    3 | Hembra |
+| Coco   | Poodle           |    2 | Macho  |
+| Kira   | Husky            |    5 | Hembra |
+| Lola   | Beagle           |    7 | Hembra |
+| Luna   | Border collie    |    4 | Hembra |
+| Max    | Pastor alemán    |    8 | Macho  |
+| Nala   | Golden retriever |    2 | Hembra |
+| Rocky  | Bóxer            |    5 | Macho  |
+| Toby   | Schnauzer        |    1 | Macho  |
++--------+------------------+------+--------+
+(10 filas)
++------------------------+------------------------+------+
+| titulo                 | director               | anio |
++------------------------+------------------------+------+
+| Alien                  | Ridley Scott           | 1979 |
+| Amélie                 | Jean-Pierre Jeunet     | 2001 |
+| Coco                   | Lee Unkrich            | 2017 |
+| El laberinto del fauno | Guillermo del Toro     | 2006 |
+| Interestelar           | Christopher Nolan      | 2014 |
+| La llegada             | Denis Villeneuve       | 2016 |
+| Matrix                 | Lana y Lilly Wachowski | 1999 |
+| Parásitos              | Bong Joon-ho           | 2019 |
+| Regreso al futuro      | Robert Zemeckis        | 1985 |
+| Wall-E                 | Andrew Stanton         | 2008 |
++------------------------+------------------------+------+
+(10 filas)
++-----------+--------+----------+-------------------+
+| nombre    | precio | cantidad | descripcion       |
++-----------+--------+----------+-------------------+
+| Agenda    |   89.5 |       12 | Agenda semanal    |
+| Bolígrafo |  14.25 |       45 | Tinta azul        |
+| Carpeta   |  37.75 |       18 | Tamaño carta      |
+| Cuaderno  |   58.5 |       20 | Cuadro grande     |
+| Estuche   |  72.25 |        8 | Con cierre        |
+| Goma      |    8.5 |       40 | Borrador blanco   |
+| Lápiz     |   9.75 |       60 | Grafito HB        |
+| Marcador  |   23.5 |       25 | Punta fina        |
+| Regla     |     12 |       30 | Plástico de 30 cm |
+| Tijeras   |  46.75 |       10 | Punta redonda     |
++-----------+--------+----------+-------------------+
+(10 filas)
++--------------------------+--------------------------+----------------------------+------+
+| titulo                   | autor                    | editorial                  | anio |
++--------------------------+--------------------------+----------------------------+------+
+| 1984                     | George Orwell            | Secker & Warburg           | 1949 |
+| Aura                     | Carlos Fuentes           | Era                        | 1962 |
+| Cien años de soledad     | Gabriel García Márquez   | Sudamericana               | 1967 |
+| Don Quijote de la Mancha | Miguel de Cervantes      | Juan de la Cuesta          | 1605 |
+| El Aleph                 | Jorge Luis Borges        | Losada                     | 1949 |
+| El principito            | Antoine de Saint-Exupéry | Reynal & Hitchcock         | 1943 |
+| Fahrenheit 451           | Ray Bradbury             | Ballantine Books           | 1953 |
+| La tregua                | Mario Benedetti          | Alfa                       | 1960 |
+| Pedro Páramo             | Juan Rulfo               | Fondo de Cultura Económica | 1955 |
+| Rayuela                  | Julio Cortázar           | Sudamericana               | 1963 |
++--------------------------+--------------------------+----------------------------+------+
+(10 filas)
+1 fila actualizada.
++--------+------+
+| nombre | edad |
++--------+------+
+| Luna   |    5 |
++--------+------+
+(1 fila)
+1 fila actualizada.
++--------+----------------------------------+
+| titulo | director                         |
++--------+----------------------------------+
+| Matrix | Lana Wachowski y Lilly Wachowski |
++--------+----------------------------------+
+(1 fila)
+1 fila actualizada.
++----------+--------+----------+
+| nombre   | precio | cantidad |
++----------+--------+----------+
+| Cuaderno |     61 |       17 |
++----------+--------+----------+
+(1 fila)
+1 fila actualizada.
++--------+---------------+
+| titulo | editorial     |
++--------+---------------+
+| Aura   | Ediciones Era |
++--------+---------------+
+(1 fila)
+1 fila eliminada.
++-------+
+| count |
++-------+
+|     0 |
++-------+
+(1 fila)
++-------+
+| count |
++-------+
+|     9 |
++-------+
+(1 fila)
+1 fila eliminada.
++-------+
+| count |
++-------+
+|     0 |
++-------+
+(1 fila)
++-------+
+| count |
++-------+
+|     9 |
++-------+
+(1 fila)
+1 fila eliminada.
++-------+
+| count |
++-------+
+|     0 |
++-------+
+(1 fila)
++-------+
+| count |
++-------+
+|     9 |
++-------+
+(1 fila)
+1 fila eliminada.
++-------+
+| count |
++-------+
+|     0 |
++-------+
+(1 fila)
++-------+
+| count |
++-------+
+|     9 |
++-------+
+(1 fila)
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
+1 fila insertada.
++--------+------------------+------+--------+
+| nombre | raza             | edad | genero |
++--------+------------------+------+--------+
+| Bruno  | Labrador         |    6 | Macho  |
+| Canela | Mestiza          |    3 | Hembra |
+| Coco   | Poodle           |    2 | Macho  |
+| Kira   | Husky            |    5 | Hembra |
+| Lola   | Beagle           |    7 | Hembra |
+| Luna   | Border collie    |    5 | Hembra |
+| Max    | Pastor alemán    |    8 | Macho  |
+| Nala   | Golden retriever |    2 | Hembra |
+| Rocky  | Bóxer            |    5 | Macho  |
+| Toby   | Schnauzer        |    1 | Macho  |
++--------+------------------+------+--------+
+(10 filas)
++------------------------+----------------------------------+------+
+| titulo                 | director                         | anio |
++------------------------+----------------------------------+------+
+| Alien                  | Ridley Scott                     | 1979 |
+| Amélie                 | Jean-Pierre Jeunet               | 2001 |
+| Coco                   | Lee Unkrich                      | 2017 |
+| El laberinto del fauno | Guillermo del Toro               | 2006 |
+| Interestelar           | Christopher Nolan                | 2014 |
+| La llegada             | Denis Villeneuve                 | 2016 |
+| Matrix                 | Lana Wachowski y Lilly Wachowski | 1999 |
+| Parásitos              | Bong Joon-ho                     | 2019 |
+| Regreso al futuro      | Robert Zemeckis                  | 1985 |
+| Wall-E                 | Andrew Stanton                   | 2008 |
++------------------------+----------------------------------+------+
+(10 filas)
++-----------+--------+----------+-------------------+
+| nombre    | precio | cantidad | descripcion       |
++-----------+--------+----------+-------------------+
+| Agenda    |   89.5 |       12 | Agenda semanal    |
+| Bolígrafo |  14.25 |       45 | Tinta azul        |
+| Carpeta   |  37.75 |       18 | Tamaño carta      |
+| Cuaderno  |     61 |       17 | Cuadro grande     |
+| Estuche   |  72.25 |        8 | Con cierre        |
+| Goma      |    8.5 |       40 | Borrador blanco   |
+| Lápiz     |   9.75 |       60 | Grafito HB        |
+| Marcador  |   23.5 |       25 | Punta fina        |
+| Regla     |     12 |       30 | Plástico de 30 cm |
+| Tijeras   |  46.75 |       10 | Punta redonda     |
++-----------+--------+----------+-------------------+
+(10 filas)
++--------------------------+--------------------------+----------------------------+------+
+| titulo                   | autor                    | editorial                  | anio |
++--------------------------+--------------------------+----------------------------+------+
+| 1984                     | George Orwell            | Secker & Warburg           | 1949 |
+| Aura                     | Carlos Fuentes           | Ediciones Era              | 1962 |
+| Cien años de soledad     | Gabriel García Márquez   | Sudamericana               | 1967 |
+| Don Quijote de la Mancha | Miguel de Cervantes      | Juan de la Cuesta          | 1605 |
+| El Aleph                 | Jorge Luis Borges        | Losada                     | 1949 |
+| El principito            | Antoine de Saint-Exupéry | Reynal & Hitchcock         | 1943 |
+| Fahrenheit 451           | Ray Bradbury             | Ballantine Books           | 1953 |
+| La tregua                | Mario Benedetti          | Alfa                       | 1960 |
+| Pedro Páramo             | Juan Rulfo               | Fondo de Cultura Económica | 1955 |
+| Rayuela                  | Julio Cortázar           | Sudamericana               | 1963 |
++--------------------------+--------------------------+----------------------------+------+
+(10 filas)

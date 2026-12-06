@@ -1,0 +1,45 @@
+classDiagram
+direction TB
+
+class Orden {
+  +Symbol* col
+  +int desc
+}
+class Symbol {
+  +char* name
+  +short type
+  +union u
+  +Symbol* next
+}
+class Tabla {
+  +char* nombre
+  +int ncols
+  +Columna[16] cols
+  +Fila* filas
+  +Fila* ultima
+  +int nfilas
+  +long nseq
+}
+class Columna {
+  +char* nombre
+  +int tipo
+}
+class Fila {
+  +Datum* celdas
+  +int marca
+  +long seq
+  +Fila* sig
+}
+class Datum {
+  +int tipo
+  +double num
+  +char* str
+}
+
+Orden --> "0..1" Symbol : col
+Symbol --> Symbol : next
+Tabla "0..1" --* Symbol : u.tabla
+Tabla *-- "1..16" Columna : cols
+Fila "0..*" --* Tabla : filas
+Fila --> Fila : sig
+Fila *-- "1..16" Datum : celdas

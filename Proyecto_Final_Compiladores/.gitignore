@@ -1,0 +1,9 @@
+/.build/
+/minisql
+/y.tab.c
+/y.tab.h
+/y.output
+*.o
+*.dSYM/
+__pycache__/
+.DS_Store
