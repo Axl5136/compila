@@ -1,12 +1,14 @@
 """Pruebas de integración del ejecutable MiniSQL."""
 
 import argparse
+import fcntl
 from contextlib import closing
 import os
 from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -69,8 +71,9 @@ def consultas_sqlite(archivos):
 
 
 class MiniSQL(unittest.TestCase):
-    def correr(self, *, archivos=(), entrada="", directorio=RAIZ, traza=False):
+    def correr(self, *, archivos=(), entrada="", directorio=RAIZ, traza=False, almacen=None):
         opciones = ["-t"] if traza else []
+        opciones += ["--datos", str(almacen)] if almacen else ["--memoria"]
         ejecucion = subprocess.run(
             [str(self.binario), *opciones, *map(str, archivos)],
             cwd=directorio,
@@ -215,6 +218,99 @@ SELECT COUNT(*) FROM registro WHERE n = 1.2345678901234567e22 AND nombre IS NULL
         self.assertRegex(salida, r"\bselect\s+@\d+ @\d+ t 1")
         self.assertIn("pila=[2, 1]", salida)
         self.assertEqual(self.filas(ejecucion), [[("2",)]])
+
+    def test_tbl_reabre_cuarenta_registros_y_actualizaciones(self):
+        with TemporaryDirectory(dir=RAIZ / ".build") as tmp:
+            almacen = Path(tmp) / "datos"
+            self.correcto(self.correr(almacen=almacen, archivos=BASE))
+            self.assertEqual(sorted(p.name for p in almacen.glob('*.tbl')),
+                             ['articulo.tbl', 'libro.tbl', 'pelicula.tbl', 'perro.tbl'])
+            for archivo in almacen.glob('*.tbl'):
+                texto = archivo.read_text(encoding='utf-8')
+                self.assertTrue(texto.startswith('-- MiniSQL tabla v1\nCREATE TABLE '))
+                self.assertEqual(texto.count('INSERT INTO '), 10)
+            consultas = ''.join(f'SELECT COUNT(*) FROM {t};' for t in CAMPOS)
+            salida = self.correr(almacen=almacen, entrada=consultas)
+            self.correcto(salida)
+            self.assertEqual(self.filas(salida), [[('10',)]] * 4)
+            self.correcto(self.correr(almacen=almacen, entrada="UPDATE Perro SET edad = 9 WHERE nombre = 'Luna'; DELETE FROM Libro WHERE titulo = 'Aura';"))
+            salida = self.correr(almacen=almacen, entrada="SELECT edad FROM Perro WHERE nombre = 'Luna'; SELECT COUNT(*) FROM Libro;")
+            self.correcto(salida)
+            self.assertEqual(self.filas(salida), [[('9',)], [('9',)]])
+
+    def test_tbl_crud_libro_persistente_y_drop(self):
+        with TemporaryDirectory(dir=RAIZ / '.build') as tmp:
+            base = dict(almacen=Path(tmp) / 'tablas')
+            self.correcto(self.correr(**base, entrada="CREATE TABLE Libro (titulo TEXT, autor TEXT, editorial TEXT, anio INT); INSERT INTO Libro VALUES ('Pedro Páramo', 'Juan Rulfo', 'FCE', 1955);"))
+            self.correcto(self.correr(**base, entrada="UPDATE Libro SET editorial = 'Fondo de Cultura Económica' WHERE titulo = 'Pedro Páramo';"))
+            salida = self.correr(**base, entrada='SELECT * FROM Libro;')
+            self.correcto(salida)
+            self.assertEqual(self.filas(salida), [[('Pedro Páramo', 'Juan Rulfo', 'Fondo de Cultura Económica', '1955')]])
+            self.correcto(self.correr(**base, entrada="DELETE FROM Libro WHERE titulo = 'Pedro Páramo';"))
+            salida = self.correr(**base, entrada='SELECT COUNT(*) FROM Libro;')
+            self.correcto(salida)
+            self.assertEqual(self.filas(salida), [[('0',)]])
+            self.correcto(self.correr(**base, entrada='DROP TABLE Libro;'))
+            self.assertFalse((base['almacen'] / 'libro.tbl').exists())
+            self.assertIn('No hay tablas.', self.correcto(self.correr(**base, entrada='SHOW TABLES;')))
+
+    def test_tbl_error_escritura_restaura_memoria(self):
+        with TemporaryDirectory(dir=RAIZ / '.build') as tmp:
+            almacen = Path(tmp) / 'datos'
+            for orden in ("INSERT INTO t VALUES (2);", "UPDATE t SET n = 2;", "DELETE FROM t;"):
+                self.correcto(self.correr(almacen=almacen, entrada='CREATE TABLE t (n INT); INSERT INTO t VALUES (1);'))
+                # El proceso ya cargó el archivo cuando lee stdin. Se impide el rename
+                # mediante un directorio en el destino, sin depender de permisos root.
+                proceso = subprocess.Popen([str(self.binario), '--datos', str(almacen)],
+                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                destino = almacen / 't.tbl'
+                # Confirmar que el proceso tiene el bloqueo antes de alterar el destino.
+                for _ in range(200):
+                    with (almacen / '.lock').open('r+') as lock:
+                        try:
+                            fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        except BlockingIOError:
+                            break
+                    time.sleep(.01)
+                else:
+                    proceso.kill()
+                    self.fail('El ejecutable no abrió el almacén')
+                # La carga termina antes de aceptar una sentencia. Una consulta inicial
+                # confirma que ya está listo para el caso de fallo.
+                proceso.stdin.write('SELECT COUNT(*) FROM t;\n')
+                proceso.stdin.flush()
+                linea = proceso.stdout.readline()
+                while linea.strip() != '(1 fila)':
+                    self.assertTrue(linea, 'El proceso terminó antes de la consulta inicial')
+                    linea = proceso.stdout.readline()
+                destino.unlink()
+                destino.mkdir()
+                salida, error = proceso.communicate(orden + '\nSELECT n FROM t;\n', timeout=10)
+                self.assertEqual(proceso.returncode, 1, error)
+                self.assertNotRegex(error, r'Sanitizer|runtime error:')
+                self.assertIn('no puedo guardar', error)
+                self.assertEqual([f for _, f in resultados(salida)], [[('1',)]])
+                self.assertEqual(list(almacen.glob('*.tmp.*')), [])
+                destino.rmdir()
+
+    def test_tbl_archivo_invalido_se_diagnostica(self):
+        with TemporaryDirectory(dir=RAIZ / '.build') as tmp:
+            p = Path(tmp) / 'rota.tbl'
+            p.write_text('CREATE TABLE rota (n INT); INSERT INTO rota VALUES (1); SELECT FROM rota;', encoding='utf-8')
+            original = p.read_bytes()
+            salida = self.correr(almacen=tmp, entrada='SHOW TABLES;')
+            self.assertEqual(salida.returncode, 1)
+            self.assertIn('error de sintaxis', salida.stderr)
+            self.assertEqual(p.read_bytes(), original)
+
+    def test_tbl_bloqueo_evitar_dos_escritores(self):
+        with TemporaryDirectory(dir=RAIZ / '.build') as tmp:
+            with (Path(tmp) / '.lock').open('w') as lock:
+                fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                salida = self.correr(almacen=tmp, entrada='CREATE TABLE t (n INT);')
+            self.assertEqual(salida.returncode, 1)
+            self.assertIn('almacen ocupado o inaccesible', salida.stderr)
+            self.assertFalse((Path(tmp) / 't.tbl').exists())
 
 
 if __name__ == "__main__":

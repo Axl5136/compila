@@ -7,3 +7,4 @@
 *.dSYM/
 __pycache__/
 .DS_Store
+/datos/.lock

@@ -1,0 +1,12 @@
+-- MiniSQL tabla v1
+CREATE TABLE pelicula (titulo TEXT, director TEXT, anio INT);
+INSERT INTO pelicula VALUES ('Alien', 'Ridley Scott', 1979);
+INSERT INTO pelicula VALUES ('Amélie', 'Jean-Pierre Jeunet', 2001);
+INSERT INTO pelicula VALUES ('Coco', 'Lee Unkrich', 2017);
+INSERT INTO pelicula VALUES ('El laberinto del fauno', 'Guillermo del Toro', 2006);
+INSERT INTO pelicula VALUES ('Interestelar', 'Christopher Nolan', 2014);
+INSERT INTO pelicula VALUES ('La llegada', 'Denis Villeneuve', 2016);
+INSERT INTO pelicula VALUES ('Matrix', 'Lana y Lilly Wachowski', 1999);
+INSERT INTO pelicula VALUES ('Parásitos', 'Bong Joon-ho', 2019);
+INSERT INTO pelicula VALUES ('Regreso al futuro', 'Robert Zemeckis', 1985);
+INSERT INTO pelicula VALUES ('Wall-E', 'Andrew Stanton', 2008);

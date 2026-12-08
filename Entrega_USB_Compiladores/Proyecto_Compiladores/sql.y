@@ -16,6 +16,7 @@
 #include <math.h>
 #include <setjmp.h>
 #include <unistd.h>
+#include <dirent.h>
 
 #define code2(c1,c2)        code(c1); code(c2)
 #define code3(c1,c2,c3)     code(c1); code(c2); code(c3)
@@ -436,10 +437,55 @@ static int incluir(const char *nombre)
     infile = infile0;
     lineno = linea0;
     silencio--;
-    if (correcto)
+    if (correcto && !restaurando)
         printf("Archivo '%s' cargado.\n", nombre);
-    else
+    else if (!correcto)
         printf("Carga interrumpida por un error en '%s'.\n", nombre);
+    return correcto;
+}
+
+static int comparar_archivos(const void *a, const void *b)
+{
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+static int restaurar_almacen(const char *directorio)
+{
+    DIR *carpeta = opendir(directorio);
+    struct dirent *entrada;
+    char **archivos = NULL;
+    size_t n = 0, i;
+    int correcto = 1, traza_anterior = trace;
+    if (!carpeta) {
+        warning("no puedo leer el directorio de tablas", directorio);
+        return 0;
+    }
+    while ((entrada = readdir(carpeta)) != NULL) {
+        size_t largo = strlen(entrada->d_name);
+        char **ampliado;
+        if (largo <= 4 || strcmp(entrada->d_name + largo - 4, ".tbl") != 0)
+            continue;
+        ampliado = realloc(archivos, (n + 1) * sizeof(*archivos));
+        if (!ampliado)
+            execerror("sin memoria al cargar tablas", NULL);
+        archivos = ampliado;
+        size_t espacio = strlen(directorio) + largo + 2;
+        archivos[n] = emalloc(espacio);
+        snprintf(archivos[n++], espacio, "%s/%s", directorio, entrada->d_name);
+    }
+    closedir(carpeta);
+    if (n > 1)
+        qsort(archivos, n, sizeof(*archivos), comparar_archivos);
+    restaurando = 1;
+    trace = 0;
+    for (i = 0; i < n; i++) {
+        if (correcto && !incluir(archivos[i]))
+            correcto = 0;
+        free(archivos[i]);
+    }
+    free(archivos);
+    trace = traza_anterior;
+    restaurando = 0;
     return correcto;
 }
 
@@ -482,6 +528,7 @@ static int run(void)                   /* ejecutar hasta fin de archivo   */
         if (trace)
             listar_codigo();
         execute(prog);
+        fflush(stdout);
         if (cargar_pendiente) {
             /* La ejecucion interna libera los literales de la sentencia LOAD. */
             char archivo[MAXTEXTO + 1];
@@ -505,11 +552,21 @@ int main(int argc, char **argv)
 {
     static char *stdinonly[] = { "-" };
     int i = 1;
+    const char *directorio = "datos";
 
     progname = argv[0];
-    if (argc > 1 && strcmp(argv[1], "-t") == 0) {   /* -t : traza activa */
-        trace = 1;
-        i = 2;
+    while (i < argc && strcmp(argv[i], "-") != 0 && argv[i][0] == '-') {
+        if (strcmp(argv[i], "-t") == 0) {
+            trace = 1;
+        } else if (strcmp(argv[i], "--memoria") == 0) {
+            directorio = NULL;
+        } else if (strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
+            directorio = argv[++i];
+        } else {
+            fprintf(stderr, "Uso: %s [-t] [--memoria | --datos carpeta] [archivo.sql ... | -]\n", progname);
+            return EXIT_FAILURE;
+        }
+        i++;
     }
     if (i == argc) {                   /* sin archivos: leer de teclado   */
         argv = stdinonly;
@@ -517,6 +574,13 @@ int main(int argc, char **argv)
         argc = 1;
     }
     init();
+    if (directorio) {
+        abrir_almacen(directorio);
+        if (!restaurar_almacen(directorio)) {
+            liberar_simbolos();
+            return EXIT_FAILURE;
+        }
+    }
     for (; i < argc; i++) {
         const char *archivo = argv[i];
         lineno = 1;

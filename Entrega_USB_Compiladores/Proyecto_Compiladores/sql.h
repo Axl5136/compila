@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 
 /* ------------------------------------------------------------------ */
 /*  1. MAQUINA DE PILA: una instruccion es un apuntador a funcion      */
@@ -82,6 +83,15 @@ typedef struct Tabla {
 } Tabla;
 
 void liberar_tabla(Tabla *t);
+
+/* Almacenamiento de una tabla por archivo datos/<nombre>.tbl. */
+extern int restaurando;
+void abrir_almacen(const char *directorio);
+void cerrar_almacen(void);
+int almacen_activo(void);
+int guardar_tabla(Tabla *t);
+int borrar_archivo_tabla(const char *nombre);
+void escribir_tabla(FILE *fp, Tabla *t);
 
 struct Orden {                         /* ORDER BY columna [ASC|DESC]   */
     Symbol *col;                       /* 0 = sin ORDER BY              */

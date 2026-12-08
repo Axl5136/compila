@@ -180,6 +180,40 @@ void liberar_tabla(Tabla *t)
     free(t);
 }
 
+static Tabla *copiar_tabla(Tabla *t)
+{
+    Tabla *copia;
+    Fila *f;
+    int i;
+    if (!almacen_activo())
+        return NULL;
+    copia = emalloc(sizeof(*copia));
+    *copia = *t;
+    copia->filas = copia->ultima = NULL;
+    for (f = t->filas; f; f = f->sig) {
+        Fila *nuevo = emalloc(sizeof(*nuevo));
+        nuevo->celdas = emalloc(t->ncols * sizeof(Datum));
+        for (i = 0; i < t->ncols; i++)
+            nuevo->celdas[i] = copiar(f->celdas[i]);
+        nuevo->seq = f->seq;
+        if (copia->ultima) copia->ultima->sig = nuevo;
+        else copia->filas = nuevo;
+        copia->ultima = nuevo;
+    }
+    return copia;
+}
+
+static void confirmar_cambios(Symbol *s, Tabla *anterior)
+{
+    if (!guardar_tabla(s->u.tabla)) {
+        liberar_tabla(s->u.tabla);
+        s->u.tabla = anterior;
+        execerror("no puedo guardar la tabla; se conservaron los datos anteriores", s->name);
+    }
+    if (anterior)
+        liberar_tabla(anterior);
+}
+
 /* Evalua la condicion (codigo) para una fila: devuelve 1 si cumple.
  * cond == 0 significa "sin WHERE": todas las filas cumplen.           */
 static int fila_cumple(Inst *cond, Tabla *t, Fila *f)
@@ -385,6 +419,10 @@ void createcode(void)
     t->ncols = n;
     for (i = 0; i < n; i++)
         t->cols[i] = cols[i];
+    if (!guardar_tabla(t)) {
+        liberar_tabla(t);
+        execerror("no puedo crear el archivo de la tabla", s->name);
+    }
     s->type = TABNAME;                         /* ahora el simbolo ES una tabla */
     s->u.tabla = t;
     MSG("Tabla '%s' creada.\n", s->name);
@@ -394,6 +432,9 @@ void createcode(void)
 void dropcode(void)
 {
     Symbol *s = (Symbol *)*pc++;
+    obtener_tabla(s);
+    if (!borrar_archivo_tabla(s->name))
+        execerror("no puedo eliminar el archivo de la tabla", s->name);
     liberar_tabla(obtener_tabla(s));
     s->type = UNDEF;
     s->u.tabla = 0;
@@ -410,7 +451,7 @@ void insertcode(void)
     Datum vals[MAXCOLS];
     char *nom[MAXCOLS];
     int idx[MAXCOLS], i, j;
-    Fila *f;
+    Fila *f, *ultima;
     pc += 3;
 
     t = obtener_tabla(s);
@@ -445,10 +486,20 @@ void insertcode(void)
     f->celdas = (Datum *)emalloc(t->ncols * sizeof(Datum));   /* todo NULL */
     for (i = 0; i < nval; i++)
         f->celdas[idx[i]] = copiar(vals[i]);
+    ultima = t->ultima;
     if (t->ultima) t->ultima->sig = f; else t->filas = f;
     t->ultima = f;
     f->seq = t->nseq++;
     t->nfilas++;
+    if (!guardar_tabla(t)) {
+        if (ultima) ultima->sig = NULL;
+        else t->filas = NULL;
+        t->ultima = ultima;
+        t->nseq--;
+        t->nfilas--;
+        liberar_fila(t, f);
+        execerror("no puedo guardar la fila", s->name);
+    }
     MSG("1 fila insertada.\n");
 }
 
@@ -632,12 +683,15 @@ void updatecode(void)
     Symbol *s = (Symbol *)pc[3];
     Tabla *t = obtener_tabla(s);
     Fila *f;
+    Tabla *anterior = NULL;
     int pasada, n = 0;
 
     verificar_columnas(cuerpo, t);
     verificar_columnas(cond, t);
     n = marcar_filas(cond, t);
     for (pasada = 0; pasada < 2; pasada++) {
+        if (pasada == 1)
+            anterior = copiar_tabla(t);
         simulando = (pasada == 0);
         for (f = t->filas; f; f = f->sig)
             if (f->marca) {
@@ -649,6 +703,7 @@ void updatecode(void)
     simulando = 0;
     cur_tabla = 0;
     cur_fila = 0;
+    confirmar_cambios(s, anterior);
     MSG("%d fila%s actualizada%s.\n", n, S(n), S(n));
     pc = fin;
 }
@@ -660,11 +715,13 @@ void deletecode(void)
     Inst *cond = (Inst *)pc[0], *fin = (Inst *)pc[1];
     Symbol *s = (Symbol *)pc[2];
     Tabla *t = obtener_tabla(s);
+    Tabla *anterior;
     Fila *f, *prev = 0, *sig;
     int n;
 
     verificar_columnas(cond, t);
     n = marcar_filas(cond, t);
+    anterior = copiar_tabla(t);
     for (f = t->filas; f; f = sig) {           /* pasada 2: desligar y liberar */
         sig = f->sig;
         if (f->marca) {
@@ -676,6 +733,7 @@ void deletecode(void)
             prev = f;
         }
     }
+    confirmar_cambios(s, anterior);
     MSG("%d fila%s eliminada%s.\n", n, S(n), S(n));
     pc = fin;
 }
@@ -728,9 +786,7 @@ void savecode(void)
 {
     Symbol *c = (Symbol *)*pc++;
     Symbol **v;
-    int n, i, j, error;
-    Fila *f;
-    char *p;
+    int n, i, error;
     FILE *fp;
 
     v = tablas_ordenadas(&n);
@@ -740,34 +796,8 @@ void savecode(void)
         execerror("no puedo escribir el archivo", c->u.str);
     }
     fprintf(fp, "-- respaldo de MiniSQL (se recupera con LOAD)\n");
-    for (i = 0; i < n; i++) {
-        Tabla *t = v[i]->u.tabla;
-        fprintf(fp, "CREATE TABLE %s (", t->nombre);
-        for (j = 0; j < t->ncols; j++)
-            fprintf(fp, "%s%s %s", j ? ", " : "", t->cols[j].nombre,
-                    nombres_tipo[t->cols[j].tipo]);
-        fprintf(fp, ");\n");
-        for (f = t->filas; f; f = f->sig) {
-            fprintf(fp, "INSERT INTO %s VALUES (", t->nombre);
-            for (j = 0; j < t->ncols; j++) {
-                Datum d = f->celdas[j];
-                if (j) fprintf(fp, ", ");
-                if (d.tipo == V_NULL) {
-                    fprintf(fp, "NULL");
-                } else if (d.tipo == V_NUM) {
-                    fprintf(fp, "%.*g", DBL_DECIMAL_DIG, d.num);
-                } else {
-                    fputc('\'', fp);
-                    for (p = d.str; *p; p++) {
-                        if (*p == '\'') fputc('\'', fp);   /* '' = comilla */
-                        fputc(*p, fp);
-                    }
-                    fputc('\'', fp);
-                }
-            }
-            fprintf(fp, ");\n");
-        }
-    }
+    for (i = 0; i < n; i++)
+        escribir_tabla(fp, v[i]->u.tabla);
     error = ferror(fp);
     if (fclose(fp) == EOF)
         error = 1;

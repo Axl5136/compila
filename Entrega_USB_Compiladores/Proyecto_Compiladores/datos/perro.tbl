@@ -1,0 +1,12 @@
+-- MiniSQL tabla v1
+CREATE TABLE perro (nombre TEXT, raza TEXT, edad INT, genero TEXT);
+INSERT INTO perro VALUES ('Bruno', 'Labrador', 6, 'Macho');
+INSERT INTO perro VALUES ('Canela', 'Mestiza', 3, 'Hembra');
+INSERT INTO perro VALUES ('Coco', 'Poodle', 2, 'Macho');
+INSERT INTO perro VALUES ('Kira', 'Husky', 5, 'Hembra');
+INSERT INTO perro VALUES ('Lola', 'Beagle', 7, 'Hembra');
+INSERT INTO perro VALUES ('Luna', 'Border collie', 4, 'Hembra');
+INSERT INTO perro VALUES ('Max', 'Pastor alemán', 8, 'Macho');
+INSERT INTO perro VALUES ('Nala', 'Golden retriever', 2, 'Hembra');
+INSERT INTO perro VALUES ('Rocky', 'Bóxer', 5, 'Macho');
+INSERT INTO perro VALUES ('Toby', 'Schnauzer', 1, 'Macho');

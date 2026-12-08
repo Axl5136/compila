@@ -1,0 +1,24 @@
+Tabla 'libro' creada.
+1 fila insertada.
++--------------+------------+-----------+------+
+| titulo       | autor      | editorial | anio |
++--------------+------------+-----------+------+
+| Pedro Páramo | Juan Rulfo | FCE       | 1955 |
++--------------+------------+-----------+------+
+(1 fila)
+1 fila actualizada.
++--------------+------------+----------------------------+------+
+| titulo       | autor      | editorial                  | anio |
++--------------+------------+----------------------------+------+
+| Pedro Páramo | Juan Rulfo | Fondo de Cultura Económica | 1955 |
++--------------+------------+----------------------------+------+
+(1 fila)
+1 fila eliminada.
++-------+
+| count |
++-------+
+|     0 |
++-------+
+(1 fila)
+Tabla 'libro' eliminada.
+No hay tablas.

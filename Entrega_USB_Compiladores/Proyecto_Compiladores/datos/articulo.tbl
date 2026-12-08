@@ -1,0 +1,12 @@
+-- MiniSQL tabla v1
+CREATE TABLE articulo (nombre TEXT, precio FLOAT, cantidad INT, descripcion TEXT);
+INSERT INTO articulo VALUES ('Agenda', 89.5, 12, 'Agenda semanal');
+INSERT INTO articulo VALUES ('Bolígrafo', 14.25, 45, 'Tinta azul');
+INSERT INTO articulo VALUES ('Carpeta', 37.75, 18, 'Tamaño carta');
+INSERT INTO articulo VALUES ('Cuaderno', 58.5, 20, 'Cuadro grande');
+INSERT INTO articulo VALUES ('Estuche', 72.25, 8, 'Con cierre');
+INSERT INTO articulo VALUES ('Goma', 8.5, 40, 'Borrador blanco');
+INSERT INTO articulo VALUES ('Lápiz', 9.75, 60, 'Grafito HB');
+INSERT INTO articulo VALUES ('Marcador', 23.5, 25, 'Punta fina');
+INSERT INTO articulo VALUES ('Regla', 12, 30, 'Plástico de 30 cm');
+INSERT INTO articulo VALUES ('Tijeras', 46.75, 10, 'Punta redonda');

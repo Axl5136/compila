@@ -14,6 +14,7 @@ La versión de entrega parte de la revisión `ed15377` de [AbsorbedSun/MiniSQL_C
 | `sql.y`    | `hoc6.y`          | Gramática, acciones que generan código, `yylex` a mano, manejo de errores y `main` |
 | `sql.h`    | `hoc.h`           | `Symbol`, `Datum`, `Inst`, estructuras `Tabla`/`Fila`, prototipos de instrucciones |
 | `code.c`   | `code.c`          | Pila, `code()`, `execute()`, operadores y las instrucciones de cada sentencia SQL |
+| `storage.c` | — | Escribe una tabla por archivo `.tbl`, confirma los cambios y bloquea el almacén mientras se usa |
 | `symbol.c` | `symbol.c`        | Tabla de símbolos (lista ligada): `lookup`, `install`, `emalloc` |
 | `init.c`   | `init.c`          | Instala las palabras clave (`select`, `from`, …) en la tabla de símbolos |
 | `Makefile` | `Makefile`        | Genera el analizador con `byacc` o `bison -y` y compila con C11 |
@@ -24,7 +25,7 @@ La versión de entrega parte de la revisión `ed15377` de [AbsorbedSun/MiniSQL_C
 
 Desde la raíz del proyecto usa GNU Make, un compilador de C11 y Berkeley Yacc
 (`byacc`) o GNU Bison. El analizador léxico está escrito en C. La base se guarda
-en memoria propia del intérprete. Para `make test` se requiere Python 3.8 o
+en memoria durante la ejecución y en `datos/<tabla>.tbl` después de cada cambio. Para `make test` se requiere Python 3.8 o
 posterior con el módulo estándar `sqlite3`.
 
 ```
@@ -32,9 +33,9 @@ make
 make demo
 make test
 make test-sanitize
-./minisql demo_minisql.sql
+./minisql --memoria demo_minisql.sql
 ./minisql
-./minisql -t demo_minisql.sql
+./minisql --memoria -t demo_minisql.sql
 make clean
 ```
 
@@ -53,6 +54,32 @@ y UndefinedBehaviorSanitizer. Para elegir Bison, ejecuta `make clean` y
 El [Manual técnico](Manual_Tecnico_MiniSQL.docx) contiene la gramática completa
 y el diagrama. El [Manual de usuario](Manual_Usuario_MiniSQL.docx) explica la
 ejecución e incluye cuatro capturas de las pruebas.
+
+## Almacenamiento y preparación de la revisión
+
+`./minisql` carga automáticamente `datos/perro.tbl`, `datos/pelicula.tbl`,
+`datos/articulo.tbl` y `datos/libro.tbl`. Cada archivo contiene una tabla,
+su esquema y sus filas, escritos como texto SQL. Se actualiza al ejecutar
+`CREATE`, `INSERT`, `UPDATE` y `DELETE`. `DROP TABLE` elimina el archivo.
+Al volver a abrir MiniSQL se recupera el último estado confirmado.
+
+El motor escribe un temporal y lo sustituye con `rename`. Una falla de escritura
+se informa y conserva el estado anterior. Un bloqueo impide dos intérpretes
+escribiendo en la misma carpeta. `--datos carpeta` elige otro almacén y
+`--memoria` ejecuta una sesión temporal. `SAVE` y `LOAD` conservan su función de
+exportación e importación de SQL.
+
+```sh
+make preparar
+./minisql --datos .build/revision
+```
+
+`make preparar` reconstruye los dos almacenes de ensayo dentro de `.build`.
+`.build/revision` comienza con las cuatro tablas y diez filas por tabla.
+`.build/libro` comienza vacío para demostrar `CREATE TABLE Libro` y su CRUD.
+Cierra las sesiones de ensayo antes de prepararlos otra vez.
+La [guía de defensa](GUIA_DEFENSA.md) contiene el recorrido y las respuestas.
+Los manuales actualizados describen los archivos `.tbl`.
 
 ## 3. Lenguaje soportado
 
@@ -208,8 +235,7 @@ and        pila=[1, 1]        →  resultado 1: la fila entra al SELECT
 ## 7. Límites y posibles ampliaciones
 
 No incluye: `JOIN`, `GROUP BY`, otras funciones de agregado (`SUM`, `AVG`…), expresiones en la
-lista del `SELECT`, `ORDER BY` de varias columnas, `LIKE` ni llaves primarias. Los datos viven en
-memoria; solo se conservan si se usa `SAVE`. `count`, `order`, `by`, `asc`, `desc`, `save` y
+lista del `SELECT`, `ORDER BY` de varias columnas, `LIKE` ni llaves primarias. Los datos se conservan automáticamente en archivos `.tbl`. `count`, `order`, `by`, `asc`, `desc`, `save` y
 `load` son palabras reservadas (no sirven como nombre de tabla o columna).
 Ampliaciones naturales, de menor a mayor esfuerzo: `SUM`/`AVG`/`MIN`/`MAX` (igual que `COUNT`),
 `LIKE`, `ORDER BY` con varias columnas, y llaves primarias (validar duplicados en `insertcode`).

@@ -1,0 +1,12 @@
+-- MiniSQL tabla v1
+CREATE TABLE libro (titulo TEXT, autor TEXT, editorial TEXT, anio INT);
+INSERT INTO libro VALUES ('1984', 'George Orwell', 'Secker & Warburg', 1949);
+INSERT INTO libro VALUES ('Aura', 'Carlos Fuentes', 'Era', 1962);
+INSERT INTO libro VALUES ('Cien años de soledad', 'Gabriel García Márquez', 'Sudamericana', 1967);
+INSERT INTO libro VALUES ('Don Quijote de la Mancha', 'Miguel de Cervantes', 'Juan de la Cuesta', 1605);
+INSERT INTO libro VALUES ('El Aleph', 'Jorge Luis Borges', 'Losada', 1949);
+INSERT INTO libro VALUES ('El principito', 'Antoine de Saint-Exupéry', 'Reynal & Hitchcock', 1943);
+INSERT INTO libro VALUES ('Fahrenheit 451', 'Ray Bradbury', 'Ballantine Books', 1953);
+INSERT INTO libro VALUES ('La tregua', 'Mario Benedetti', 'Alfa', 1960);
+INSERT INTO libro VALUES ('Pedro Páramo', 'Juan Rulfo', 'Fondo de Cultura Económica', 1955);
+INSERT INTO libro VALUES ('Rayuela', 'Julio Cortázar', 'Sudamericana', 1963);
